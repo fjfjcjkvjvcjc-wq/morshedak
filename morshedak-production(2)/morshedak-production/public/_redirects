@@ -1,0 +1,2 @@
+# Cloudflare Pages SPA fallback (does not override /api/* functions)
+/* /index.html 200

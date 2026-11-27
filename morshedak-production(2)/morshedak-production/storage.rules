@@ -1,0 +1,23 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // تخزين ملفات التحاليل والأشعات بشكل آمن ومرتبط بصاحب الحساب فقط
+    match /users/{uid}/uploads/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size <= 5 * 1024 * 1024
+        && (
+          request.resource.contentType == 'image/jpeg' ||
+          request.resource.contentType == 'image/png' ||
+          request.resource.contentType == 'application/pdf'
+        );
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // منع أي وصول آخر بشكل افتراضي
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
